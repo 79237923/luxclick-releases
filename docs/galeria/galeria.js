@@ -49,12 +49,15 @@ async function load() {
   if (!response.ok) throw new Error("Não foi possível abrir esta galeria. Confira a conexão e tente novamente.");
   const gallery = await response.json();
   if (!Array.isArray(gallery.fotos) || !gallery.fotos.length || gallery.fotos.length > 31 || !Number.isFinite(gallery.expira)) throw new Error("Galeria inválida.");
-  const loaded = await Promise.all(gallery.fotos.map(async (item, index) => {
+  // Ordena também manifestos antigos, sem deduzir o tipo pela posição.
+  const ordered = [...gallery.fotos].sort((a, b) => Number(a.nome === "montagem.jpg") - Number(b.nome === "montagem.jpg"));
+  const loaded = await Promise.all(ordered.map(async (item) => {
     if (!ID.test(item.id)) throw new Error("Foto inválida.");
+    if (!/^(montagem|foto-([1-9]|[12][0-9]|3[01]))\.jpg$/.test(item.nome)) throw new Error("Nome de foto inválido.");
     const r = await fetch(`${API}/i/${item.id}`);
     if (!r.ok) throw new Error(r.status === 410 ? "Este link expirou. Procure o pessoal da cabine." : "Não foi possível carregar todas as fotos. Atualize a página para tentar novamente.");
-    const blob = await r.blob(), name = index === 0 ? "montagem.jpg" : `foto-${index}.jpg`;
-    return { file: new File([blob], name, { type: "image/jpeg" }), bytes: new Uint8Array(await blob.arrayBuffer()), name, title: index === 0 ? "Montagem" : `Foto ${index}` };
+    const blob = await r.blob(), name = item.nome;
+    return { file: new File([blob], name, { type: "image/jpeg" }), bytes: new Uint8Array(await blob.arrayBuffer()), name, title: name === "montagem.jpg" ? "Montagem" : `Foto ${name.match(/\d+/)[0]}` };
   }));
   const container = document.getElementById("fotos");
   for (const item of loaded) {
@@ -69,7 +72,7 @@ async function load() {
   status.textContent = `${files.length} ${files.length === 1 ? "imagem disponível" : "imagens disponíveis"} até ${new Date(gallery.expira).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.`;
   document.getElementById("acoes").hidden = false;
   let archive;
-  document.getElementById("baixar-todas").onclick = () => { archive ??= zip(loaded); save(archive, "fotos-luxclick.zip"); message.textContent = "Download solicitado. O arquivo ZIP reúne a montagem e as fotos desta galeria."; };
+  document.getElementById("baixar-todas").onclick = () => { archive ??= zip(loaded); save(archive, "fotos-luxclick.zip"); message.textContent = "Download solicitado. O arquivo ZIP reúne todas as imagens desta galeria."; };
   if (canShare(files)) { const button = document.getElementById("compartilhar-todas"); button.hidden = false; button.onclick = () => share(files); }
 }
 load().catch(error => { status.textContent = error.message || "Não foi possível carregar suas fotos. Tente novamente."; });
