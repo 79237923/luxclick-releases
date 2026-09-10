@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; connect-src https://nydrgffwvtgytjxalmpy.supabase.co; base-uri 'none'; form-action 'none'">
+  <title>Suas fotos · LuxClick</title>
+  <link rel="stylesheet" href="galeria.css">
+  <script src="galeria.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><span class="brand">LUXCLICK</span><h1>Suas fotos</h1><p id="status" role="status">Carregando suas fotos…</p></header>
+    <div id="acoes" hidden><button id="baixar-todas">Baixar todas as fotos (.zip)</button><button id="compartilhar-todas" class="secondary" hidden>Compartilhar todas</button><p class="hint">Você também pode salvar cada foto abaixo.</p></div>
+    <div id="fotos"></div>
+    <p id="mensagem" role="status"></p>
+    <footer>Guarde suas fotos antes que o link expire.</footer>
+  </main>
+</body>
+</html>
